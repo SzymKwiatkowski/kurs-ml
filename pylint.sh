@@ -1,3 +1,3 @@
 #!/bin/bash
 
-pylint $(git ls-files '*.py') --rcfile pylint.rc
+pylint $(git ls-files '*.py') --rcfile .pylintrc
