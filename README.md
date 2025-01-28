@@ -1,9 +1,11 @@
 # Python project template
 
 ## Config
-Using template files provided and changing data to corresponding data you can use repository.
+Create environment with command:
+```bash
+python -m venv .venv
+```
 
-`train.py` takes one argument of name config which is yaml file which template is placed in templates directory.
 
 ## Using config file
 Copy config file to main directory:

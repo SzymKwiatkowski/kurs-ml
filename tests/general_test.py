@@ -49,12 +49,12 @@ class TestName(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        """Class method called BEFORE tests in an individual class run. """
+        """Class method called BEFORE tests in an individual class run."""
         pass  # Probably you may not use this one. See setUp().
 
     @classmethod
     def tearDownClass(cls):
-        """Class method called AFTER tests in an individual class run. """
+        """Class method called AFTER tests in an individual class run."""
         pass  # Probably you may not use this one. See tearDown().
 
     def test_config_file(self):
@@ -63,7 +63,7 @@ class TestName(unittest.TestCase):
         config_path = root_dir / Path("templates/config.yaml.template")
         config = load_config(config_path)
         self.assertIsNotNone(config)
-        self.assertEqual(config['PARAM'], "f2137b")
+        self.assertEqual(config["PARAM"], "f2137b")
 
 
 if __name__.__contains__("__main__"):
