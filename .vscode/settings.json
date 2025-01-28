@@ -1,0 +1,26 @@
+{
+    "pylint.enabled": true,
+    "pylint.args": ["--rcfile=${workspaceFolder}/pylint.rc"],
+    "pylint.cwd": "${workspaceFolder}/src",
+    "pylint.path": ["${workspaceFolder}/.venv/bin/pylint"],
+    "pylint.interpreter": ["${workspaceFolder}/.venv/bin/python3"],
+    "[python]": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "ms-python.black-formatter",
+        "editor.codeActionsOnSave": {
+            "source.fixAll": "always"
+        },
+    },
+    "python.languageServer": "Pylance",
+    "python.analysis.autoImportCompletions": true,
+    "python.testing.cwd": "${workspaceFolder}/src",
+    "python.testing.unittestArgs": [
+        "-v",
+        "-s",
+        "${workspaceFolder}/",
+        "-p",
+        "*test.py"
+    ],
+    "python.testing.pytestEnabled": false,
+    "python.testing.unittestEnabled": true,
+}

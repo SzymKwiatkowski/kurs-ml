@@ -1,6 +1,10 @@
 """Module providing helpers for simple functionalities not related to bussiness logic"""
+
 from pathlib import Path
 import yaml
+
+from program_base.program import Program
+from start.start import Start
 
 
 def load_config(path: Path) -> dict:
@@ -8,6 +12,28 @@ def load_config(path: Path) -> dict:
     :param path: path to config file
     :rtype: dictionary of parameters specified in yaml file
     """
-    with open(path, 'r', encoding="utf-8") as file:
+    with open(path, "r", encoding="utf-8") as file:
         config = yaml.safe_load(file)
-    return config['config']
+    return config["config"]
+
+
+def load_program_config(path: Path, program: str) -> dict:
+    """
+    :param path: path to config file
+    :rtype: dictionary of parameters specified in yaml file
+    """
+    with open(path, "r", encoding="utf-8") as file:
+        config = yaml.safe_load(file)
+    return config.get(program, {})
+
+
+def load_program(selected_program: str, config) -> Program:
+    """
+    :param selected_program: string with specified program to prepare
+    :rtype: program class ready for execution
+    """
+    match selected_program:
+        case "start":
+            return Start(name=selected_program, config=config)
+        case _:
+            return None
