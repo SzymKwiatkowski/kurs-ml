@@ -1,6 +1,6 @@
 {
     "pylint.enabled": true,
-    "pylint.args": ["--rcfile=${workspaceFolder}/.pylintrc"],
+    "pylint.args": ["--rcfile", "${workspaceFolder}/.pylintrc"],
     "pylint.cwd": "${workspaceFolder}/src",
     "pylint.path": ["${workspaceFolder}/.venv/bin/pylint"],
     "pylint.interpreter": ["${workspaceFolder}/.venv/bin/python3"],
