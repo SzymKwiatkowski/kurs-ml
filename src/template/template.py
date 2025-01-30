@@ -3,7 +3,7 @@
 from program_base.program import Program
 
 
-class Start(Program):
+class Template(Program):
     """Base class for programs"""
 
     def __init__(self, *args, **kwargs):

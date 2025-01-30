@@ -1,6 +1,6 @@
 """Classification Program implementation"""
 
-from program_base.program import Program
+from program_base import Program
 
 
 class ClassificationProgram(Program):

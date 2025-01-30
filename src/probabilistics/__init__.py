@@ -1,6 +1,6 @@
 """INIT MODULE"""
 
 # Define __all__ variables
-__all__ = ["probabilistic_program"]
+__all__ = ["ProbabilisticProgram"]
 
-from . import probabilistic_program
+from .probabilistic_program import ProbabilisticProgram

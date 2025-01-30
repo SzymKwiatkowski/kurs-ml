@@ -1,10 +1,10 @@
-"""Module providing helpers for simple functionalities not related to bussiness logic"""
+"""Module providing helpers for simple functionalities not related to business logic"""
 
 from pathlib import Path
 import yaml
 
 from program_base.program import Program
-from start.start import Start
+from template import Template
 
 
 def load_config(path: Path) -> dict:
@@ -19,6 +19,7 @@ def load_config(path: Path) -> dict:
 
 def load_program_config(path: Path, program: str) -> dict:
     """
+    :param program: program name
     :param path: path to config file
     :rtype: dictionary of parameters specified in yaml file
     """
@@ -29,11 +30,12 @@ def load_program_config(path: Path, program: str) -> dict:
 
 def load_program(selected_program: str, config) -> Program:
     """
+    :param config: configuration for program
     :param selected_program: string with specified program to prepare
     :rtype: program class ready for execution
     """
     match selected_program:
-        case "start":
-            return Start(name=selected_program, config=config)
+        case "template":
+            return Template(name=selected_program, config=config)
         case _:
             return None

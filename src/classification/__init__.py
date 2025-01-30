@@ -1,6 +1,6 @@
 """INIT MODULE"""
 
 # Define __all__ variables
-__all__ = ["classification_program"]
+__all__ = ["ClassificationProgram"]
 
-from . import classification_program
+from .classification_program import ClassificationProgram

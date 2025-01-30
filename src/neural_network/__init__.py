@@ -1,6 +1,6 @@
 """INIT MODULE"""
 
 # Define __all__ variables
-__all__ = ["neural_network_program"]
+__all__ = ["NeuralNetworkProgram"]
 
-from . import neural_network_program
+from .neural_network_program import NeuralNetworkProgram
