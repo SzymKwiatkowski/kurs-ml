@@ -1,31 +1,27 @@
 """Main script"""
 import argparse
-import os
 
 from program_base import Program
-from utils.helpers import load_config, load_program, load_program_config
+from utils import load_config, load_program, load_program_config, ProgramLogger
 
 
 def main(args):
     """Main executable script"""
     config = load_config(args.config)
     program_config = load_program_config(args.config, args.program)
+    ProgramLogger.setup_custom_logger()
 
-    program = load_program(args.program, config=program_config)
+    program = load_program(args.program, config=program_config, base_settings=config)
 
-    if program is None:
-        print(f"No such a program exists as {args.program}!")
-        return
-
-    program.run()
+    run_program(program)
 
 
 def run_program(program: Program):
     """Run program wrapper"""
     program.run()
 
-    term_size = os.get_terminal_size()
-    print('=' * term_size.columns)
+    print('─' * 30)
+    print("Program Finished!")
 
 
 if __name__ == '__main__':

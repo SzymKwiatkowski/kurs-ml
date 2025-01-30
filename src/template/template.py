@@ -1,6 +1,7 @@
 """Start program class for presentation"""
 
 from program_base.program import Program
+from template.template_settings import TemplateSettings
 
 
 class Template(Program):
@@ -8,7 +9,8 @@ class Template(Program):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        print("Testing usage program")
+        self.settings = self.bind_settings(TemplateSettings)
+        print(self.settings.model_type)
 
     def run(self):
         """
