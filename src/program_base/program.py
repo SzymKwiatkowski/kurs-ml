@@ -1,4 +1,7 @@
 """Program class definition"""
+import mlflow
+
+from program_base.program_settings import ProgramSettings
 
 
 class Program:
@@ -7,12 +10,20 @@ class Program:
     """
 
     def __init__(self, *args, **kwargs):
-        self.__name__ = kwargs["name"].upper()
-        print(f"{self.__name__} program instance created")
+        self._name: str = kwargs["name"].upper()
+        self._base_settings: ProgramSettings = ProgramSettings(kwargs["base_settings"])
+        self._settings_raw = kwargs["config"]
+        print(f"{self._name} program instance created")
         print(f"Using args {args}")
+        mlflow.set_tracking_uri(self._base_settings.tracking_uri)
+        mlflow.set_experiment(experiment_name=self._name)
 
     def run(self):
         """
         Program base run method definition
         """
-        print(f"{self.__name__} program instance started running")
+        print(f"{self._name} program instance started running")
+
+    def bind_settings(self, settings_type: type):
+        """Bind setting for provided class"""
+        return settings_type(self._settings_raw)

@@ -1,3 +1,5 @@
 numpy
 PyYaml
 pylint
+mlflow
+mlflow-skinny

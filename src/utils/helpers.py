@@ -28,7 +28,7 @@ def load_program_config(path: Path, program: str) -> dict:
     return config.get(program, {})
 
 
-def load_program(selected_program: str, config) -> Program:
+def load_program(selected_program: str, config, base_settings) -> Program:
     """
     :param config: configuration for program
     :param selected_program: string with specified program to prepare
@@ -36,6 +36,6 @@ def load_program(selected_program: str, config) -> Program:
     """
     match selected_program:
         case "template":
-            return Template(name=selected_program, config=config)
+            return Template(name=selected_program, config=config, base_settings=base_settings)
         case _:
-            return None
+            return Template(name=selected_program, config=config, base_settings=base_settings)
