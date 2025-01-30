@@ -1,6 +1,6 @@
 """INIT MODULE"""
 
 # Define __all__ variables
-__all__ = ["encoder_program"]
+__all__ = ["EncoderProgram"]
 
-from . import encoder_program
+from .encoder_program import EncoderProgram

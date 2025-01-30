@@ -1,6 +1,6 @@
 """INIT MODULE"""
 
 # Define __all__ variables
-__all__ = ["helpers"]
+__all__ = ["load_program", "load_config", "load_program_config"]
 
-from . import helpers
+from .helpers import load_config, load_program, load_program_config

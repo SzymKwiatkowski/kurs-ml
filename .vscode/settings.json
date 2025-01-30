@@ -1,15 +1,22 @@
 {
     "pylint.enabled": true,
-    "pylint.args": ["--rcfile", "${workspaceFolder}/.pylintrc"],
+    "pylint.args": [
+        "--rcfile",
+        "${workspaceFolder}/.pylintrc"
+    ],
     "pylint.cwd": "${workspaceFolder}/src",
-    "pylint.path": ["${workspaceFolder}/.venv/bin/pylint"],
-    "pylint.interpreter": ["${workspaceFolder}/.venv/bin/python3"],
+    "pylint.path": [
+        "${workspaceFolder}/.venv/bin/pylint"
+    ],
+    "pylint.interpreter": [
+        "${workspaceFolder}/.venv/bin/python3"
+    ],
     "[python]": {
         "editor.formatOnSave": true,
         "editor.defaultFormatter": "ms-python.black-formatter",
         "editor.codeActionsOnSave": {
             "source.fixAll": "always"
-        },
+        }
     },
     "python.languageServer": "Pylance",
     "python.analysis.autoImportCompletions": true,
@@ -22,5 +29,5 @@
         "*test.py"
     ],
     "python.testing.pytestEnabled": false,
-    "python.testing.unittestEnabled": true,
+    "python.testing.unittestEnabled": true
 }
