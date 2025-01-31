@@ -3,3 +3,9 @@ PyYaml
 pylint
 mlflow
 mlflow-skinny
+matplotlib
+bokeh
+seaborn
+PyQt5
+pandas
+scikit-learn

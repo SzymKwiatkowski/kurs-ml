@@ -1,16 +1,13 @@
 """Unit tests for train submodules"""
 
 import os
-import sys
 
 import unittest
 import doctest
 from pathlib import Path
 
-sys.path.append("src")  # Add source dependencies to path
-
 # pylint: disable=C0413
-from utils.helpers import load_config
+from utils import load_config
 
 
 # pylint: disable=C0103, W0107, W0613, W0221, C2801

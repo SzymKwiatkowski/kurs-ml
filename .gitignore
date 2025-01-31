@@ -12,9 +12,11 @@ results.pickle
 # dataset
 data/
 
+# html
+*.html
+
 # Neptune
 .neptune/
-zpo_project/lightning_logs
 
 # C extensions
 *.so
