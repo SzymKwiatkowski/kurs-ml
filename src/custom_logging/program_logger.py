@@ -28,6 +28,6 @@ class ProgramLogger:
         return logger
 
     @staticmethod
-    def get_logger() -> logging.Logger:
+    def get_logger():
         """Get logger instance"""
         return logging.getLogger(ProgramLogger.logger_name())

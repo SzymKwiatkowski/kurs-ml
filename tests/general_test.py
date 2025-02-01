@@ -7,7 +7,7 @@ import doctest
 from pathlib import Path
 
 # pylint: disable=C0413
-from utils import load_config
+from logging import load_config
 
 
 # pylint: disable=C0103, W0107, W0613, W0221, C2801

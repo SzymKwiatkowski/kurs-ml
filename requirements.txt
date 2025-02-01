@@ -9,3 +9,6 @@ seaborn
 PyQt5
 pandas
 scikit-learn
+lightning
+torch
+torchmetrics
