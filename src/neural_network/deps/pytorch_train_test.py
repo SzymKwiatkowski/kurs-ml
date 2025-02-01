@@ -3,6 +3,8 @@ import torch
 
 def train(train_loader, val_loader, optimizer, loss_function, model, device):
     model = model.to(device)  # przenieśmy nasz model na GPU
+    correct = 0
+    total = 0
 
     for epoch in range(10):  # przejdźmy po naszym zbiorze uczącym kilka razy
         running_loss = 0.0
@@ -30,8 +32,6 @@ def train(train_loader, val_loader, optimizer, loss_function, model, device):
                 running_loss = 0.0
 
         loss_sum = 0
-        correct = 0
-        total = 0
         with torch.no_grad():
             for data in val_loader:
                 images, labels = data
@@ -47,7 +47,7 @@ def train(train_loader, val_loader, optimizer, loss_function, model, device):
                 total += labels.size(0)
                 correct += (predicted == labels).sum().item()
 
-        print('Accuracy of the network on the test images: %d %%' % (100 * correct / total))
+    print('Accuracy of the network on the val images: %d %%' % (100 * correct / total))
 
 
 def test(test_loader, device, model):

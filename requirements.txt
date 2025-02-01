@@ -12,3 +12,4 @@ scikit-learn
 lightning
 torch
 torchmetrics
+torchvision

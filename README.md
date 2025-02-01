@@ -33,8 +33,5 @@ Either way add pylint to IDE or editor to work with project without failing on p
 To use ml flow install dependencies and then run:
 
 ```
-mlflow server --backend-store-uri ./mlflow/mlflow_db \
-              --default-artifact-root ./mlflow/mlflowruns \
-              --host 0.0.0.0 \
-              --port 5000
+mlflow server --backend-store-uri ./mlflow/mlflow_db  --default-artifact-root ./mlflow/mlflowruns --host 0.0.0.0 --port 5000
 ```
