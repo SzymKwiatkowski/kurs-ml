@@ -11,6 +11,8 @@ results.pickle
 
 # dataset
 data/
+CIFAR10
+mlruns
 
 # html
 *.html
