@@ -1,4 +1,5 @@
 """Program class definition"""
+
 import mlflow
 
 from program_base.program_settings import ProgramSettings
@@ -15,6 +16,8 @@ class Program:
         self._settings_raw = kwargs["config"]
         print(f"{self._name} program instance created")
         print(f"Using args {args}")
+        if not self._base_settings.use_mlflow:
+            return
         mlflow.set_tracking_uri(self._base_settings.tracking_uri)
         mlflow.set_experiment(experiment_name=self._name)
 

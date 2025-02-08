@@ -6,7 +6,10 @@
         "ms-python.debugpy",
         "ms-toolsai.jupyter",
         "ms-python.autopep8",
-        "ms-python.black-formatter"
+        "ms-python.black-formatter",
+        "visualstudioexptteam.vscodeintellicode",
+        "njpwerner.autodocstring",
+        "kevinrose.vsc-python-indent"
     ]
 }
   
