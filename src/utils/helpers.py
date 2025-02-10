@@ -14,6 +14,7 @@ from program_base.program import Program as P
 from segmentation import SegmentationProgram as Sp, SegmentationProgram
 from simple_models import SimpleModelsProgram as Smp, SimpleModelsProgram
 from template import Template as T, Template
+from detection import DetectionProgram as Dp
 
 
 def load_config(path: Path) -> dict:
@@ -49,14 +50,16 @@ def load_program(selected_program: str, config, base_settings) -> P:
 
 
 def program_selector() -> dict[str, Type[
-    Template | NeuralNetworkProgram | Program | SegmentationProgram | SimpleModelsProgram | ClassificationProgram | EncoderProgram]]:
+    Template | NeuralNetworkProgram | Pp | SegmentationProgram |
+    SimpleModelsProgram | ClassificationProgram | EncoderProgram | Dp]]:
     """Return dictionary selector for program selection purposes"""
     return {
         "template": T,
-        "probabilistic": P,
+        "probabilistic": Pp,
         "simple_models": Smp,
         "neural_network": Nnp,
         "classification": Cp,
         "segmentation": Sp,
+        "detection": Dp,
         "encoder": Ep
     }

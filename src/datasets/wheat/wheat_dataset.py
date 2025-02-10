@@ -1,60 +1,98 @@
 from torch.utils.data import Dataset
-import cv2
+from pathlib import Path
+from PIL import Image
 import torch
 import numpy as np
 
 
 class WheatDataset(Dataset):
 
-    def __init__(self, dataframe, image_dir, transforms=None):
+    def __init__(self, df=None, mode="train", image_dir="", img_size: int = 256, transforms=None):
         super().__init__()
-
-        self.image_ids = dataframe['image_id'].unique()
-        self.df = dataframe
+        if df is not None:
+            self.df = df.copy()
+            self.image_ids = df['image_id'].unique()
+        else:
+            # Test case
+            self.df = None
+            self.image_ids = [p.stem for p in Path(image_dir).glob("*.jpg")]
         self.image_dir = image_dir
         self.transforms = transforms
+        self.mode = mode
+        self.img_size = img_size
 
     def __getitem__(self, index: int):
+
         image_id = self.image_ids[index]
-        records = self.df[self.df['image_id'] == image_id]
+        # Could be one or many rows.
 
-        image = cv2.imread(f'{self.image_dir}/{image_id}.jpg', cv2.IMREAD_COLOR)
-        image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB).astype(np.float32)
-        image /= 255.0
+        image = Image.open(f'{self.image_dir}/{image_id}.jpg').convert("RGB")
+        # Convert to Numpy array
+        image = np.array(image)
+        image = image / 255.0
+        image = image.astype(np.float32)
 
-        boxes = records[['x', 'y', 'w', 'h']].values
-        boxes[:, 2] = boxes[:, 0] + boxes[:, 2]
-        boxes[:, 3] = boxes[:, 1] + boxes[:, 3]
+        if self.mode != "test":
 
-        area = (boxes[:, 3] - boxes[:, 1]) * (boxes[:, 2] - boxes[:, 0])
-        area = torch.as_tensor(area, dtype=torch.float32)
+            records = self.df[self.df['image_id'] == image_id]
 
-        # there is only one class
-        labels = torch.ones((records.shape[0],), dtype=torch.int64)
+            area = records["area"].values
+            area = torch.as_tensor(area, dtype=torch.float64)
 
-        # suppose all instances are not crowd
-        iscrowd = torch.zeros((records.shape[0],), dtype=torch.int64)
+            boxes = torch.as_tensor(records[["x", "y", "x_max", "y_max"]].values, dtype=torch.float64)
 
-        target = {}
-        target['boxes'] = boxes
-        target['labels'] = labels
-        # target['masks'] = None
-        target['image_id'] = torch.tensor([index])
-        target['area'] = area
-        target['iscrowd'] = iscrowd
+            # there is only one class, so always 1.
+            labels = np.ones((records.shape[0],), dtype=np.int64)
 
-        if self.transforms:
+            # suppose all instances are not crowd.
+            iscrowd = torch.zeros((records.shape[0],), dtype=torch.int64)
+
+            target = {}
+            target['boxes'] = boxes
+            target['labels'] = torch.from_numpy(labels)
+            # target['masks'] = None
+            target['image_id'] = torch.tensor([index])
+            target['area'] = area
+            target['iscrowd'] = iscrowd
+            # These are needed as well by the efficientdet model.
+            target['img_size'] = torch.tensor([(self.img_size, self.img_size)])
+            target['img_scale'] = torch.tensor([1.])
+
+        else:
+
+            # test dataset must have some values so that transforms work.
+            target = {'cls': torch.as_tensor([[0]], dtype=torch.float64),
+                      'bbox': torch.as_tensor([[0, 0, 0, 0]], dtype=torch.float64),
+                      'img_size': torch.tensor([(self.img_size, self.img_size)]),
+                      'img_scale': torch.tensor([1.])}
+
+        if self.mode != "test":
+            if self.transforms:
+                sample = {
+                    'image': image,
+                    'bboxes': target['boxes'],
+                    'labels': labels
+                }
+                if len(boxes) > 0:
+                    # Apply some augmentation on the fly.
+                    sample = self.transforms(**sample)
+                    image = sample['image']
+                    boxes = sample['bboxes']
+                    # Need yxyx format for EfficientDet.
+                    # boxxxxes = zip(*boxes)
+                    mapped = tuple(map(torch.tensor, zip(*boxes)))
+                    if len(mapped) > 0:
+                        target['boxes'] = torch.stack(mapped).permute(1, 0)
+
+        else:
             sample = {
                 'image': image,
-                'bboxes': target['boxes'],
-                'labels': labels
+                'bbox': target['bbox'],
+                'cls': target['cls']
             }
-            sample = self.transforms(**sample)
-            image = sample['image']
-
-            target['boxes'] = torch.stack(tuple(map(torch.tensor, zip(*sample['bboxes'])))).permute(1, 0)
+            image = self.transforms(**sample)['image']
 
         return image, target, image_id
 
     def __len__(self) -> int:
-        return self.image_ids.shape[0]
+        return len(self.image_ids)

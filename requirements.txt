@@ -19,3 +19,4 @@ timm
 pytorch_metric_learning
 segmentation_models_pytorch
 monai
+effdet
