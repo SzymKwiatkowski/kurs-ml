@@ -28,10 +28,12 @@ class Fitter:
         for i in range(self.epochs):
             summary_loss = self.train_epoch(train_loader)
             self.log.info(f'[TRAINING] Epoch {self.epoch}, Loss : {summary_loss.avg}')
+            self.log_mlflow('train_loss', summary_loss)
             # self.save(f'{self.base_dir}/last-checkpoint.bin')
 
             summary_loss = self.validation(valid_loader)
             self.log.info(f'[VALIDATION] Epoch {self.epoch}, Loss : {summary_loss.avg}')
+            self.log_mlflow('val_loss', summary_loss)
 
             # if self.best_summary_loss > summary_loss.avg:
             #     self.best_summary_loss = summary_loss.avg
@@ -70,7 +72,6 @@ class Fitter:
                 outputs = self.model(images, pred_res)
                 loss = outputs['loss']
                 summary_loss.update(loss.detach().item(), batch_size)
-                self.log_mlflow('val_loss', loss)
 
         return summary_loss
 
@@ -98,7 +99,6 @@ class Fitter:
 
             outputs = self.model(images, target_res)
             loss = outputs['loss']
-            self.log_mlflow('train_loss', loss)
 
             loss.backward()
 
