@@ -20,7 +20,6 @@ class Fitter:
 
         self.optimizer = optimizer
         self.scheduler = scheduler
-        self.step = 0
 
         self.log.info("Begin training with {}".format(self.device))
 
@@ -119,8 +118,7 @@ class Fitter:
         }, path)
 
     def log_mlflow(self, name, loss):
-        mlflow.log_metric(name, loss, step=self.step, timestamp=int(time.time()))
-        self.step += 1
+        mlflow.log_metric(name, loss, step=self.epoch, timestamp=int(time.time()))
 
 
 class AverageMeter:
