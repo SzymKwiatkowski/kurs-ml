@@ -107,7 +107,7 @@ class WheatCudaDatamodule(pl.LightningDataModule):
     @staticmethod
     def train_transforms(img_size: int = 256):
         return A.Compose([
-            A.RandomSizedCrop(min_max_height=(800, 800), size=(img_size, img_size), p=0.5),
+            A.RandomSizedCrop(min_max_height=(800, 800), size=(1024, 1024), p=0.5),
             A.OneOf([
                 A.HueSaturationValue(hue_shift_limit=0.2, sat_shift_limit=0.2,
                                      val_shift_limit=0.2, p=0.9),
@@ -117,7 +117,8 @@ class WheatCudaDatamodule(pl.LightningDataModule):
             A.HorizontalFlip(p=0.5),
             A.VerticalFlip(p=0.5),
             A.Resize(height=img_size, width=img_size, p=1),
-            ToTensorV2(p=1.0)], p=1.0,
+            ToTensorV2(p=1.0)],
+            p=1.0,
             bbox_params=A.BboxParams(
                 format='pascal_voc',
                 label_fields=['labels']

@@ -20,6 +20,7 @@ class Fitter:
 
         self.optimizer = optimizer
         self.scheduler = scheduler
+        self.step = 0
 
         self.log.info("Begin training with {}".format(self.device))
 
@@ -45,19 +46,21 @@ class Fitter:
             self.epoch += 1
 
     def validation(self, valid_loader, img_size_=256):
+        device = torch.device("cpu")
         self.model.eval()
+        self.model.to(device)
         summary_loss = AverageMeter()
-        for steps, (images, targets, image_ids) in enumerate(valid_loader):
+        for steps, (images, targets, image_ids) in tqdm(enumerate(valid_loader)):
             with torch.no_grad():
                 pred_res = {}
                 images = torch.stack(images)
                 batch_size = images.shape[0]
-                images = images.to(self.device).float()
+                images = images.to(device).float()
 
-                boxes = [target['boxes'].to(self.device).float() for target in targets]
-                labels = [target['labels'].to(self.device).float() for target in targets]
-                img_scale = torch.tensor([target['img_scale'].to(self.device) for target in targets])
-                img_size = torch.tensor([(img_size_, img_size_) for target in targets]).to(self.device).float()
+                boxes = [target['boxes'].to(device).float() for target in targets]
+                labels = [target['labels'].to(device).float() for target in targets]
+                img_scale = torch.tensor([target['img_scale'].to(device) for target in targets])
+                img_size = torch.tensor([(img_size_, img_size_) for target in targets]).to(device).float()
 
                 pred_res['bbox'] = boxes
                 pred_res['cls'] = labels
@@ -67,12 +70,13 @@ class Fitter:
                 outputs = self.model(images, pred_res)
                 loss = outputs['loss']
                 summary_loss.update(loss.detach().item(), batch_size)
-                mlflow.log_metric('loss', loss, step=steps, timestamp=int(time.time()))
+                self.log_mlflow('val_loss', loss)
 
         return summary_loss
 
     def train_epoch(self, train_loader, img_size_=256):
         self.model.train()
+        self.model.to(self.device)
         summary_loss = AverageMeter()
         for images, targets, image_ids in tqdm(train_loader):
             target_res = {}
@@ -94,6 +98,7 @@ class Fitter:
 
             outputs = self.model(images, target_res)
             loss = outputs['loss']
+            self.log_mlflow('train_loss', loss)
 
             loss.backward()
 
@@ -112,6 +117,10 @@ class Fitter:
             'best_summary_loss': self.best_summary_loss,
             'epoch': self.epoch,
         }, path)
+
+    def log_mlflow(self, name, loss):
+        mlflow.log_metric(name, loss, step=self.step, timestamp=int(time.time()))
+        self.step += 1
 
 
 class AverageMeter:

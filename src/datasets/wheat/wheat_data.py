@@ -18,12 +18,12 @@ class WheatData(Dataset):
     def __getitem__(self, index: int):
         img_id = self.img_ids[index]
 
-        if self.test or random.random() > 0.5:
+        if self.test:
             image, boxes = self.load_image_and_boxes(index)
         else:
             image, boxes = self.load_cutmix_image_and_boxes(index)
 
-        labels = np.ones((boxes.shape[0],), dtype=np.int64)
+        labels = np.ones((boxes.shape[0], 1), dtype=np.int64)
 
         target = {}
         target['boxes'] = boxes
@@ -33,22 +33,23 @@ class WheatData(Dataset):
         target['img_size'] = torch.tensor([(self.image_size, self.image_size)])
 
         if self.transform:
-            for i in range(10):
-                sample = {
-                    'image': image,
-                    'bboxes': target['boxes'],
-                    'labels': labels
-                }
-                sample = self.transform(**sample)
+            # for i in range(10):
+            sample = {
+                'image': image,
+                'bboxes': target['boxes'],
+                'labels': labels
+            }
+            sample = self.transform(**sample)
 
-                if len(sample['bboxes']) > 0:
-                    image = sample['image']
-                    # print(sample['bboxes'])
-                    target['boxes'] = torch.stack(tuple(map(torch.tensor, zip(*sample['bboxes'])))).permute(1, 0)
-                    # print(target['boxes'])
-                    target['boxes'][:, [0, 1, 2, 3]] = target['boxes'][:, [1, 0, 3,
-                                                                           2]]  # yxyx format that is compatible with the model requirements
-                    break
+            if len(sample['bboxes']) > 0:
+                image = sample['image']
+                # print(sample['bboxes'])
+                target['boxes'] = torch.stack(tuple(map(torch.tensor, zip(*sample['bboxes'])))).permute(1, 0)
+                # print(target['boxes'])
+                target['boxes'][:, [0, 1, 2, 3]] = target['boxes'][:, [1, 0, 3,
+                                                                       2]]  # yxyx format that is compatible with the model requirements
+                target['labels'] = torch.from_numpy(sample['labels'])
+                # break
 
         return image, target, img_id
 

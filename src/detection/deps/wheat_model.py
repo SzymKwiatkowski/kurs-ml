@@ -22,14 +22,6 @@ class WheatModel(pl.LightningModule):
 
     @staticmethod
     def get_train_efficientdet():
-        config = get_efficientdet_config('tf_efficientdet_d5')
-        # net = EfficientDet(config, pretrained_backbone=True)
-        # checkpoint = torch.load(
-        #     '../input/efficientdet-model/eff_det_models/tf_efficientdet_d5-ef44aea8.pth')  # d3-d7 ('efficientdet_model' folder)
-        # net.load_state_dict(checkpoint)
-        net = create_model('tf_efficientdet_d5', bench_task='train', num_classes=2, bench_labeler=True, pretrained=True)
-        # config.num_classes = 1
-        # config.image_size = 256
-        # net.class_net = HeadNet(config, num_outputs=config.num_classes, norm_kwargs=dict(eps=.001, momentum=.01))
-        # return DetBenchTrain(net, config)
-        return net
+        checkpoint = create_model('tf_efficientdet_lite3', bench_task='train', num_classes=2, bench_labeler=True,
+                                  pretrained=True)
+        return checkpoint

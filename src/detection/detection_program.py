@@ -31,7 +31,7 @@ class DetectionProgram(Program):
         """
         super().run()
         print("Running custom program")
-        img_size = 256
+        img_size = 512
         datamodule = WheatDatamodule(
             self.settings.data_path,
             self.settings.batch_size,
@@ -41,11 +41,11 @@ class DetectionProgram(Program):
 
         train_dataloader = datamodule.train_dataloader()
 
-        effdet = False
+        effdet = True
 
         if effdet:
             model = WheatModel.get_train_efficientdet()
-            device = torch.device('cuda') if torch.cuda.is_available() else torch.device('cpu')
+            device = torch.device('cuda')  # if torch.cuda.is_available() else torch.device('cpu')
             model.to(device)
             params = [p for p in model.parameters() if p.requires_grad]
             optimizer = torch.optim.AdamW(params, lr=1e-4)
@@ -53,7 +53,7 @@ class DetectionProgram(Program):
 
             fitter = Fitter(model=model, device=device, scheduler=lr_scheduler, optimizer=optimizer, log=self.logger,
                             img_size=img_size)
-            datamodule = WheatCudaDatamodule(data_path=self.settings.data_path, batch_size=self.settings.batch_size,
+            datamodule = WheatCudaDatamodule(data_path=self.settings.data_path, batch_size=4,
                                              num_workers=4, img_size=img_size)
 
             fitter.fit(datamodule.train_dataloader(), datamodule.val_dataloader())
