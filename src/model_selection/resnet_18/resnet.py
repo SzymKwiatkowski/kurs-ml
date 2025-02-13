@@ -1,12 +1,16 @@
 """Init resnet module"""
+from typing import Type
+
 from torch import nn
 import torch
-from typing import Type
 from torch import Tensor
 from .basic_block import BasicBlock
 
 
+# pylint: disable=R0902
 class ResNet(nn.Module):
+    """ResNet wrapping class"""
+
     def __init__(
             self,
             img_channels: int,
@@ -14,12 +18,12 @@ class ResNet(nn.Module):
             block: Type[BasicBlock],
             num_classes: int = 1000,
     ) -> None:
-        super(ResNet, self).__init__()
+        super().__init__()
+        layers = [2, 2, 2, 2]
         if num_layers == 18:
             # The following `layers` list defines the number of `BasicBlock`
             # to use to build the network and how many basic blocks to stack
             # together.
-            layers = [2, 2, 2, 2]
             self.expansion = 1
 
         self.in_channels = 64
@@ -49,13 +53,14 @@ class ResNet(nn.Module):
             self, block: Type[BasicBlock], out_channels: int, blocks: int, stride: int = 1
     ) -> nn.Sequential:
         downsample = None
+        # pylint: disable=W0105
+        """
+        This should pass from `layer2` to `layer4` or
+        when building ResNets50 and above. Section 3.3 of the paper
+        Deep Residual Learning for Image Recognition
+        (https://arxiv.org/pdf/1512.03385v1.pdf).
+        """
         if stride != 1:
-            """
-            This should pass from `layer2` to `layer4` or
-            when building ResNets50 and above. Section 3.3 of the paper
-            Deep Residual Learning for Image Recognition
-            (https://arxiv.org/pdf/1512.03385v1.pdf).
-            """
             downsample = nn.Sequential(
                 nn.Conv2d(
                     self.in_channels,
@@ -72,13 +77,17 @@ class ResNet(nn.Module):
         )
         self.in_channels = out_channels * self.expansion
 
-        for i in range(1, blocks):
+        for _ in range(1, blocks):
             layers.append(
                 block(self.in_channels, out_channels, expansion=self.expansion)
             )
         return nn.Sequential(*layers)
 
     def forward(self, x: Tensor) -> Tensor:
+        """
+        :param x: input tensor
+        :return: output tensor
+        """
         x = self.conv1(x)
         x = self.bn1(x)
         x = self.relu(x)

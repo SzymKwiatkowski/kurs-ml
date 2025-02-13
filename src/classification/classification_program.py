@@ -1,30 +1,27 @@
 """Classification Program implementation"""
-
 import os
 import lightning.pytorch as pl
-import torch
-import torchvision
 
 from common import get_training_logger
 from program_base import Program
-import classification.classification_settings as cs
-from datamodules import ImagenetDatamodule
+from classification.classification_settings import ClassificationSettings as Cs
 from classification.deps import ClassificationModel
+from datamodules import ImagenetDatamodule, get_train_cifar10
 from custom_logging import ProgramLogger
 
 
+# pylint: disable=R0801
 class ClassificationProgram(Program):
     """Classification program class implementation"""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.settings: cs.ClassificationSettings = self.bind_settings(
-            cs.ClassificationSettings
-        )
+        self.settings: Cs = self.bind_settings(Cs)
         print("Prepare program")
         os.environ["CUDA_VISIBLE_DEVICES"] = "0"
         self.basic_logger = ProgramLogger.get_logger()
 
+    # pylint: disable=R0914
     def run(self):
         """
         Base run function for program class
@@ -45,7 +42,7 @@ class ClassificationProgram(Program):
         datamodule = None
 
         if self.settings.dataset_name == "cifar":
-            train_loader, val_loader, test_loader, classes = ClassificationProgram.get_data_loaders()
+            train_loader, val_loader, test_loader, classes = get_train_cifar10()
             n_classes = len(classes)
         else:
             datamodule = ImagenetDatamodule(
@@ -67,6 +64,7 @@ class ClassificationProgram(Program):
             model_selection=self.settings.model_name,
         )
 
+        # pylint: disable=R0801
         if datamodule is not None:
             model.hparams.update(datamodule.hparams)
 
@@ -109,16 +107,3 @@ class ClassificationProgram(Program):
         )
 
         print(results)
-
-    @staticmethod
-    def get_data_loaders():
-        convert_to_tensor = torchvision.transforms.ToTensor()
-        train_cifar10_ = torchvision.datasets.CIFAR10('CIFAR10', download=True, train=True, transform=convert_to_tensor)
-        test_cifar10 = torchvision.datasets.CIFAR10('CIFAR10', train=False, transform=convert_to_tensor)
-        train_cifar10, val_cifar10 = torch.utils.data.random_split(train_cifar10_, [0.9, 0.1],
-                                                                   torch.Generator().manual_seed(42))
-        train_loader = torch.utils.data.DataLoader(train_cifar10_, batch_size=512, num_workers=2)
-        val_loader = torch.utils.data.DataLoader(val_cifar10, batch_size=512, num_workers=2)
-        test_loader = torch.utils.data.DataLoader(test_cifar10, batch_size=512, num_workers=2)
-
-        return train_loader, val_loader, test_loader, train_cifar10_.classes

@@ -1,20 +1,18 @@
 """Module providing helpers for simple functionalities not related to business logic"""
 
 from pathlib import Path
-from typing import Type, Dict
-
+from typing import Type
 import yaml
 
-from classification import ClassificationProgram as Cp, ClassificationProgram
-from encoder import EncoderProgram as Ep, EncoderProgram
-from neural_network import NeuralNetworkProgram as Nnp, NeuralNetworkProgram
+from encoder import EncoderProgram as Ep
 from probabilistics import ProbabilisticProgram as Pp
-from program_base import Program
-from program_base.program import Program as P
-from segmentation import SegmentationProgram as Sp, SegmentationProgram
-from simple_models import SimpleModelsProgram as Smp, SimpleModelsProgram
-from template import Template as T, Template
+from program_base import Program as P
+from segmentation import SegmentationProgram as Sp
+from simple_models import SimpleModelsProgram as Smp
+from template import Template as T
 from detection import DetectionProgram as Dp
+from classification import ClassificationProgram as Cp
+from neural_network import NeuralNetworkProgram as Nnp
 
 
 def load_config(path: Path) -> dict:
@@ -50,8 +48,8 @@ def load_program(selected_program: str, config, base_settings) -> P:
 
 
 def program_selector() -> dict[str, Type[
-    Template | NeuralNetworkProgram | Pp | SegmentationProgram |
-    SimpleModelsProgram | ClassificationProgram | EncoderProgram | Dp]]:
+    T | Nnp | Pp | Sp |
+    Smp | Cp | Ep | Dp]]:
     """Return dictionary selector for program selection purposes"""
     return {
         "template": T,

@@ -1,3 +1,4 @@
+"""Defined evaluation dataset."""
 from pathlib import Path
 from typing import Callable
 
@@ -8,6 +9,8 @@ from torch.utils.data import Dataset
 
 
 class EvaluationDataset(Dataset):
+    """Evaluation dataset definition"""
+
     def __init__(self,
                  places_dirs: list[Path],
                  number_of_images_per_place: int,
@@ -27,7 +30,8 @@ class EvaluationDataset(Dataset):
     def __len__(self) -> int:
         return len(self._places_images_paths) * self._number_of_images_per_place
 
-    def __getitem__(self, index: int) -> tuple[torch.Tensor, torch.Tensor] | tuple[torch.Tensor, torch.Tensor, int, int]:
+    def __getitem__(self, index: int) -> (tuple[torch.Tensor, torch.Tensor] |
+                                          tuple[torch.Tensor, torch.Tensor, int, int]):
         place_index = index // self._number_of_images_per_place
         image_index = index % self._number_of_images_per_place
         image_path = self._places_images_paths[place_index][image_index]
@@ -41,4 +45,9 @@ class EvaluationDataset(Dataset):
         return image, torch.tensor(place_index)
 
     def get_path_by_index(self, place_id: int, image_index: int) -> Path:
+        """
+        :param place_id: identifier for place
+        :param image_index: image index in place directory
+        :return: returns image path for place directory
+        """
         return self._places_images_paths[place_id][image_index]

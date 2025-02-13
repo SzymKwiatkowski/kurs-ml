@@ -1,3 +1,4 @@
+"""Segmentation dataset module definition"""
 import numpy as np
 import torch
 from torch.utils.data import Dataset
@@ -5,8 +6,10 @@ from PIL import Image
 
 
 class SegmentationDataset(Dataset):
+    """Defined segmentation dataset"""
+
     def __init__(self, images, masks, shape, transform):
-        super(SegmentationDataset, self).__init__()
+        super().__init__()
 
         self._masks_path = masks
         self._images = images

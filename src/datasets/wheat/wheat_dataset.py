@@ -1,11 +1,15 @@
-from torch.utils.data import Dataset
+"""Wheat dataset module definition"""
 from pathlib import Path
-from PIL import Image
-import torch
 import numpy as np
 
+from torch.utils.data import Dataset
+from PIL import Image
+import torch
 
+
+# pylint: disable=R0913, R0917
 class WheatDataset(Dataset):
+    """Wheat dataset class definition"""
 
     def __init__(self, df=None, mode="train", image_dir="", img_size: int = 256, transforms=None):
         super().__init__()

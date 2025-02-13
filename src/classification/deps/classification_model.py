@@ -11,6 +11,7 @@ from classification.deps import model_selection as ms
 class ClassificationModel(pl.LightningModule):
     """Class implementation of lightning module"""
 
+    # pylint: disable=R0917
     def __init__(
             self,
             lr: float,
@@ -98,19 +99,19 @@ class ClassificationModel(pl.LightningModule):
         return num_steps
 
     def configure_optimizers(self):
-        self.optimizer = torch.optim.AdamW(
+        optimizer = torch.optim.AdamW(
             self.parameters(),
             betas=(0.91, 0.9999),
             lr=self.lr,
             weight_decay=0.1,
             amsgrad=True,
         )
-        self.scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-            self.optimizer, patience=self.lr_patience, factor=self.lr_factor
+        scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+            optimizer, patience=self.lr_patience, factor=self.lr_factor
         )
 
         return {
-            "optimizer": self.optimizer,
-            "lr_scheduler": self.scheduler,
+            "optimizer": optimizer,
+            "lr_scheduler": scheduler,
             "monitor": "val_loss",
         }

@@ -3,7 +3,7 @@
 from pathlib import Path
 
 
-# pylint: disable=R0903
+# pylint: disable=R0903,R0902
 class ClassificationSettings:
     """Classification settings class definition"""
 

@@ -1,7 +1,6 @@
+"""Wheat datamodule for pytorch"""
 from pathlib import Path
 from typing import Optional
-import re
-import numpy as np
 import pandas as pd
 from lightning import pytorch as pl
 from torch.utils.data import DataLoader, RandomSampler, SequentialSampler
@@ -12,7 +11,10 @@ from sklearn.model_selection import StratifiedKFold
 from datasets.wheat import WheatDataset
 
 
+# pylint: disable=R0902
 class WheatDatamodule(pl.LightningDataModule):
+    """Wheat datamodule class definition"""
+
     def __init__(
             self,
             data_path: Path,
@@ -69,12 +71,18 @@ class WheatDatamodule(pl.LightningDataModule):
         )
 
     def train_dataloader(self):
+        """
+        :return: train dataloader
+        """
         return DataLoader(
             self.train_dataset, batch_size=self._batch_size, num_workers=self._num_workers, collate_fn=self.collate_fn,
             drop_last=True, sampler=RandomSampler(self.train_dataset), pin_memory=False
         )
 
     def val_dataloader(self):
+        """
+        :return: validation dataloader
+        """
         return DataLoader(
             self.val_dataset, batch_size=self._batch_size, num_workers=self._num_workers, collate_fn=self.collate_fn,
             shuffle=False, pin_memory=False, sampler=SequentialSampler(self.val_dataset)
@@ -83,6 +91,10 @@ class WheatDatamodule(pl.LightningDataModule):
     # Albumentations
     @staticmethod
     def get_train_transform(img_size: int = 256):
+        """
+        :param img_size: output image size
+        :return: transformation for train dataset
+        """
         return A.Compose([
             A.RandomSizedCrop(min_max_height=(800, 800), size=(1024, 1024), p=0.5),
             A.OneOf([
@@ -105,6 +117,10 @@ class WheatDatamodule(pl.LightningDataModule):
 
     @staticmethod
     def get_valid_transform(img_size: int):
+        """
+        :param img_size: output image size
+        :return: transformation for validation dataset
+        """
         return A.Compose([
             A.Resize(height=img_size, width=img_size, p=1.0),
             ToTensorV2(p=1.0)
@@ -116,18 +132,20 @@ class WheatDatamodule(pl.LightningDataModule):
         ))
 
     @staticmethod
-    def get_test_transforms(img_size: int):
-        return A.Compose([
-            A.Resize(height=img_size, width=img_size, p=1.0),
-            ToTensorV2(p=1.0),
-        ], p=1.0)
-
-    @staticmethod
     def collate_fn(batch):
+        """
+        Collate function for dataloader
+        :param batch: batch data
+        :return: collated batch data
+        """
         return tuple(zip(*batch))
 
     @staticmethod
     def prepare_dataframe(train_labels_df):
+        """
+        :param train_labels_df: train labels dataframe
+        :return: returns processed dataframe with ready training data
+        """
         train_labels_df['bbox'] = train_labels_df['bbox'].apply(eval)
 
         x = []
@@ -151,15 +169,8 @@ class WheatDatamodule(pl.LightningDataModule):
         processed_train_labels_df["y_max"] = processed_train_labels_df["y"] + processed_train_labels_df["h"]
 
         skf = StratifiedKFold(n_splits=5)
-        for fold, (train_index, valid_index) in enumerate(skf.split(processed_train_labels_df,
-                                                                    y=processed_train_labels_df["source"])):
+        for fold, (_, valid_index) in enumerate(skf.split(processed_train_labels_df,
+                                                          y=processed_train_labels_df["source"])):
             processed_train_labels_df.loc[valid_index, "fold"] = fold
 
         return processed_train_labels_df
-
-    @staticmethod
-    def expand_bbox(x):
-        r = np.array(re.findall("([0-9]+[.]?[0-9]*)", x))
-        if len(r) == 0:
-            r = [-1, -1, -1, -1]
-        return r

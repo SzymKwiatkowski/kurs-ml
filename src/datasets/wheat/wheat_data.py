@@ -1,11 +1,16 @@
-from torch.utils.data import Dataset
-import torch
+"""Wheat dataset definition"""
 import random
 import numpy as np
 import cv2
 
+from torch.utils.data import Dataset
+import torch
 
+
+# pylint: disable=R0913, R0917
 class WheatData(Dataset):
+    """Wheat data dataset class"""
+
     def __init__(self, train_path, df, img_ids, transform=None, test=False, image_size=256):
         super().__init__()
         self.df = df
@@ -43,11 +48,9 @@ class WheatData(Dataset):
 
             if len(sample['bboxes']) > 0:
                 image = sample['image']
-                # print(sample['bboxes'])
                 target['boxes'] = torch.stack(tuple(map(torch.tensor, zip(*sample['bboxes'])))).permute(1, 0)
-                # print(target['boxes'])
-                target['boxes'][:, [0, 1, 2, 3]] = target['boxes'][:, [1, 0, 3,
-                                                                       2]]  # yxyx format that is compatible with the model requirements
+                # yxyx format that is compatible with the model requirements
+                target['boxes'][:, [0, 1, 2, 3]] = target['boxes'][:, [1, 0, 3, 2]]
                 target['labels'] = torch.from_numpy(sample['labels'])
                 # break
 
@@ -57,6 +60,11 @@ class WheatData(Dataset):
         return self.img_ids.shape[0]
 
     def load_image_and_boxes(self, index):
+        """
+        :param index: index of image
+        :return: loads image for corresponding index
+        """
+        # pylint: disable = E1101
         image_id = self.img_ids[index]
         image = cv2.imread(f'{self.train_path}/{image_id}.jpg', cv2.IMREAD_COLOR)
         image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB).astype(np.float32)
@@ -67,6 +75,7 @@ class WheatData(Dataset):
         boxes[:, 3] = boxes[:, 1] + boxes[:, 3]
         return image, boxes
 
+    # pylint: disable=R0914, E0606
     def load_cutmix_image_and_boxes(self, index, imsize=1024):
         """
         This implementation of cutmix author:  https://www.kaggle.com/nvnnghia
@@ -81,8 +90,8 @@ class WheatData(Dataset):
         result_image = np.full((imsize, imsize, 3), 1, dtype=np.float32)
         result_boxes = []
 
-        for i, index in enumerate(indexes):
-            image, boxes = self.load_image_and_boxes(index)
+        for i, ind in enumerate(indexes):
+            image, boxes = self.load_image_and_boxes(ind)
             if i == 0:
                 x1a, y1a, x2a, y2a = max(xc - w, 0), max(yc - h, 0), xc, yc  # xmin, ymin, xmax, ymax (large image)
                 x1b, y1b, x2b, y2b = w - (x2a - x1a), h - (y2a - y1a), w, h  # xmin, ymin, xmax, ymax (small image)

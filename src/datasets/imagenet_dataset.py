@@ -1,12 +1,11 @@
 """Module implementing class dataset"""
 
-from numpy import dtype
 import torch
 from torch.utils.data import Dataset
 import PIL.Image
-import torchvision.transforms as transforms
-from common import ImageData as ImgD
+from torchvision import transforms
 from torchvision.transforms import v2
+from common import ImageData as ImgD
 
 
 # Remove when implementing dataset

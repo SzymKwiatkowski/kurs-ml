@@ -1,13 +1,17 @@
+"""Embedding model declaration"""
 import torch.linalg
 from lightning import pytorch as pl
-from pytorch_metric_learning import miners, losses, distances, reducers, regularizers
+from pytorch_metric_learning import miners, losses, distances, regularizers
 from torchmetrics import MetricCollection
 
 from metrics.multi import MultiMetric
 import encoder.deps.base_models as bm
 
 
+# pylint: disable=R0902, R0913, R0917, R0914, R0912, R0915, W0221
 class EmbeddingModel(pl.LightningModule):
+    """Embedding model class definition"""
+
     def __init__(self,
                  embedding_size: int,
                  lr: float,
@@ -24,7 +28,7 @@ class EmbeddingModel(pl.LightningModule):
                  distance_is_inverted: bool = False):
         super().__init__()
 
-        self.save_hyperparameters()
+        # self.save_hyperparameters()
 
         self.lr = lr
         self.lr_factor = lr_factor
@@ -130,7 +134,7 @@ class EmbeddingModel(pl.LightningModule):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.network(x)
 
-    def training_step(self, batch, batch_idx):
+    def training_step(self, batch, _):
         x, y = batch
         x = x.squeeze(0)
         y = y.squeeze(0)
@@ -139,7 +143,7 @@ class EmbeddingModel(pl.LightningModule):
         self.log('train_loss', loss, sync_dist=True, prog_bar=True)
         return loss
 
-    def validation_step(self, batch, batch_idx) -> None:
+    def validation_step(self, batch, _) -> None:
         x, y = batch
         x = x.squeeze(0)
         y = y.squeeze(0)
@@ -147,7 +151,7 @@ class EmbeddingModel(pl.LightningModule):
         self.val_outputs['preds'].append(y_pred.cpu())
         self.val_outputs['targets'].append(y.cpu())
 
-    def predict_step(self, batch, batch_idx, **kwargs) -> tuple[torch.Tensor, list[str]]:
+    def predict_step(self, batch, _, **kwargs) -> tuple[torch.Tensor, list[str]]:
         x, y = batch
         x = x.squeeze(0)
         y_pred = self.forward(x)
@@ -171,9 +175,13 @@ class EmbeddingModel(pl.LightningModule):
         # scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, patience=self.lr_patience,
         #                                                        factor=self.lr_factor)
         scheduler = torch.optim.lr_scheduler.ExponentialLR(optimizer, gamma=0.3)
-        # scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=[15, 70, 100], gamma=0.2)  # , patience=self.lr_patience)
+        # scheduler = torch.optim.lr_scheduler.MultiStepLR(
+        #     optimizer,
+        #     milestones=[15, 70, 100],
+        #     gamma=0.2)  # , patience=self.lr_patience)
         # scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=1, gamma=0.25)
-        # scheduler1 = torch.optim.lr_scheduler.LinearLR(optimizer, start_factor=0.00005, end_factor=1.0, total_iters=65)
+        # scheduler1 = torch.optim.lr_scheduler.LinearLR(optimizer, start_factor=0.00005,
+        # end_factor=1.0, total_iters=65)
         # scheduler2 = torch.optim.lr_scheduler.ExponentialLR(optimizer, gamma=0.945)
         # scheduler = torch.optim.lr_scheduler.SequentialLR(optimizer, schedulers=[scheduler1, scheduler2],
         #                                                   milestones=[85])

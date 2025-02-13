@@ -1,3 +1,4 @@
+"""Prediction dataset definition"""
 from pathlib import Path
 from typing import Callable
 
@@ -8,12 +9,14 @@ from torch.utils.data import Dataset
 
 
 class PredictionDataset(Dataset):
+    """Prediction dataset class definition"""
+
     def __init__(self,
                  test_dir: Path,
                  transforms: Callable):
         super().__init__()
 
-        self._images_paths: list[Path] = sorted([image_path for image_path in test_dir.iterdir()])
+        self._images_paths: list[Path] = sorted(list(test_dir.iterdir()))
         self._transforms = transforms
 
     def __len__(self) -> int:

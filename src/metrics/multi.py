@@ -1,3 +1,4 @@
+"""Multiple metric wrapper"""
 import logging
 
 import torch
@@ -7,7 +8,10 @@ from pytorch_metric_learning.utils.inference import CustomKNN
 from torchmetrics import Metric
 
 
+# pylint: disable=W0221, E1101
 class MultiMetric(Metric):
+    """Multiple metric class wrapper"""
+
     def __init__(self, distance: BaseDistance):
         super().__init__()
 

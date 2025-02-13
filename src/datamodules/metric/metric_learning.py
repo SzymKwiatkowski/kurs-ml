@@ -1,3 +1,4 @@
+"""Metric learning data module for pytorch"""
 from pathlib import Path
 from typing import Optional
 
@@ -12,7 +13,10 @@ from datasets.metric.prediction import PredictionDataset
 from datasets.metric.transformations import Transformations
 
 
+# pylint: disable=R0902, R0913, R0917
 class MetricLearningDataModule(pl.LightningDataModule):
+    """Metric learning data module for pytorch"""
+
     def __init__(self, data_path: Path, number_of_places_per_batch: int, number_of_images_per_place: int,
                  number_of_batches_per_epoch: int, augment: bool, validation_batch_size: int, number_of_workers: int,
                  train_size: float, augmentation_selection: str = "basic_augmentation",
@@ -27,7 +31,7 @@ class MetricLearningDataModule(pl.LightningDataModule):
         self._number_of_workers = number_of_workers
         self.train_size = train_size
 
-        self.save_hyperparameters(ignore=['data_path', 'number_of_workers'])
+        # self.save_hyperparameters(ignore=['data_path', 'number_of_workers'])
 
         selected_transformation = getattr(Transformations, transformations_selection)
         self._transforms = selected_transformation()
@@ -43,16 +47,27 @@ class MetricLearningDataModule(pl.LightningDataModule):
         self.predict_dataset = None
 
     def get_places_dirs(self, data_dir: Path) -> list[Path]:
+        """
+        :param data_dir: data directory
+        :return: returns list of data directories for images meeting expectations
+        """
         return sorted(
             [place_dir for place_dir in data_dir.iterdir()
              if place_dir.is_dir() and len(list(place_dir.iterdir())) >= self._number_of_images_per_place]
         )
 
     def get_number_of_places(self, subset: str) -> int:
+        """
+        :param subset: select subset of train val or test data
+        :return: returns a subset length
+        """
         assert subset in ['train', 'val', 'test']
         return len(self.get_places_dirs(self._data_path / subset))
 
     def setup(self, stage: Optional[str] = None):
+        """
+        :param stage: prepare dataloader for specified stage
+        """
         train_places_dirs = self.get_places_dirs(self._data_path / 'train')
         train_places_dirs, val_places_dirs = DatasetSplits.basic_split(train_places_dirs, self.train_size)
 

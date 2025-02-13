@@ -3,7 +3,10 @@ from torch import nn
 from torch import Tensor
 
 
+# pylint: disable=R0913, R0917
 class BasicBlock(nn.Module):
+    """Basic building block for resnet"""
+
     def __init__(
             self,
             in_channels: int,
@@ -12,7 +15,7 @@ class BasicBlock(nn.Module):
             expansion: int = 1,
             downsample: nn.Module = None,
     ) -> None:
-        super(BasicBlock, self).__init__()
+        super().__init__()
         # Multiplicative factor for the subsequent conv2d layer's output channels.
         # It is 1 for ResNet18 and ResNet34.
         self.expansion = expansion
@@ -37,6 +40,10 @@ class BasicBlock(nn.Module):
         self.bn2 = nn.BatchNorm2d(out_channels * self.expansion)
 
     def forward(self, x: Tensor) -> Tensor:
+        """
+        :param x: tensor with data
+        :return: returns tensor data after processing
+        """
         identity = x
 
         out = self.conv1(x)

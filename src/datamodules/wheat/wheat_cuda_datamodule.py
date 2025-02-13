@@ -1,6 +1,6 @@
+"""Wheat cuda supported model data module"""
 from pathlib import Path
 from typing import Optional
-import re
 import numpy as np
 import pandas as pd
 from lightning import pytorch as pl
@@ -12,7 +12,10 @@ from sklearn.model_selection import StratifiedKFold
 from datasets.wheat.wheat_data import WheatData
 
 
+# pylint: disable=R0902, R0801
 class WheatCudaDatamodule(pl.LightningDataModule):
+    """Wheat cuda supported model data module class definition"""
+
     def __init__(
             self,
             data_path: Path,
@@ -40,14 +43,6 @@ class WheatCudaDatamodule(pl.LightningDataModule):
             return
 
         train_df = pd.read_csv(self.data_path / "train.csv")
-        # train_df = self.prepare_dataframe(train_df)
-        image_ids = train_df['image_id'].nunique()
-        # valid_ids = image_ids[-665:]
-        # train_ids = image_ids[:-665]
-        # # Split data from datasets
-        # valid_df = train_df[train_df['image_id'].isin(valid_ids)]
-        # train_df = train_df[train_df['image_id'].isin(train_ids)]
-
         train_dir = self.data_path / "train"
         test_dir = self.data_path / "test"
         self.train_img_dir = train_dir
@@ -72,7 +67,7 @@ class WheatCudaDatamodule(pl.LightningDataModule):
         )
         df_folds.loc[:, 'fold'] = 0
 
-        for fold_num, (train_idx, val_idx) in enumerate(skf.split(X=df_folds.index, y=df_folds['stratify_group'])):
+        for fold_num, (_, val_idx) in enumerate(skf.split(X=df_folds.index, y=df_folds['stratify_group'])):
             df_folds.loc[df_folds.iloc[val_idx].index, 'fold'] = fold_num
 
         self.train_dataset = WheatData(
@@ -106,6 +101,10 @@ class WheatCudaDatamodule(pl.LightningDataModule):
     # Albumentations
     @staticmethod
     def train_transforms(img_size: int = 256):
+        """
+        :param img_size: specified image output size
+        :return: create train transformation for defined image output size
+        """
         return A.Compose([
             A.RandomSizedCrop(min_max_height=(800, 800), size=(1024, 1024), p=0.5),
             A.OneOf([
@@ -127,6 +126,10 @@ class WheatCudaDatamodule(pl.LightningDataModule):
 
     @staticmethod
     def valid_transforms(img_size: int):
+        """
+        :param img_size: specified image output size
+        :return: create train transformation for defined image output size
+        """
         return A.Compose(
             [
                 A.Resize(height=img_size, width=img_size, p=1.0),
@@ -140,50 +143,10 @@ class WheatCudaDatamodule(pl.LightningDataModule):
         )
 
     @staticmethod
-    def get_test_transforms(img_size: int):
-        return A.Compose([
-            A.Resize(height=img_size, width=img_size, p=1.0),
-            ToTensorV2(p=1.0),
-        ], p=1.0)
-
-    @staticmethod
     def collate_fn(batch):
+        """
+        Collate function for data loader
+        :param batch: batch used during training
+        :return: collated data
+        """
         return tuple(zip(*batch))
-
-    @staticmethod
-    def prepare_dataframe(train_labels_df):
-        train_labels_df['bbox'] = train_labels_df['bbox'].apply(eval)
-
-        x = []
-        y = []
-        w = []
-        h = []
-        for bbox in train_labels_df['bbox']:
-            x.append(bbox[0])
-            y.append(bbox[1])
-            w.append(bbox[2])
-            h.append(bbox[3])
-
-        processed_train_labels_df = train_labels_df.copy()
-        processed_train_labels_df["x"] = x
-        processed_train_labels_df["y"] = y
-        processed_train_labels_df["w"] = w
-        processed_train_labels_df["h"] = h
-
-        processed_train_labels_df["area"] = processed_train_labels_df["w"] * processed_train_labels_df["h"]
-        processed_train_labels_df["x_max"] = processed_train_labels_df["x"] + processed_train_labels_df["w"]
-        processed_train_labels_df["y_max"] = processed_train_labels_df["y"] + processed_train_labels_df["h"]
-
-        skf = StratifiedKFold(n_splits=5)
-        for fold, (train_index, valid_index) in enumerate(skf.split(processed_train_labels_df,
-                                                                    y=processed_train_labels_df["source"])):
-            processed_train_labels_df.loc[valid_index, "fold"] = fold
-
-        return processed_train_labels_df
-
-    @staticmethod
-    def expand_bbox(x):
-        r = np.array(re.findall("([0-9]+[.]?[0-9]*)", x))
-        if len(r) == 0:
-            r = [-1, -1, -1, -1]
-        return r

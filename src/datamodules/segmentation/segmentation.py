@@ -1,3 +1,4 @@
+"""Segmentation data module for pytorch"""
 from pathlib import Path
 from typing import Optional
 
@@ -5,11 +6,14 @@ from lightning import pytorch as pl
 from torch.utils.data import DataLoader
 
 from datasets.segmentation.segmentation import SegmentationDataset
-import datamodules.segmentation.dataset_splits as ds
 from datasets.segmentation.dataset_transformations import DatasetTransformations
+import datamodules.segmentation.dataset_splits as ds
 
 
+# pylint: disable=R0902, R0913, R0917
 class SegmentationDataModule(pl.LightningDataModule):
+    """Segmentation data module class"""
+
     def __init__(
             self,
             data_path: Path,

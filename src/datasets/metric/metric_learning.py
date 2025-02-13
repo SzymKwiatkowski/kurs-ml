@@ -1,3 +1,4 @@
+"""Metric learning dataset definition"""
 from pathlib import Path
 from typing import Callable
 
@@ -7,7 +8,10 @@ from PIL import Image
 from torch.utils.data import Dataset
 
 
+# pylint: disable=R0913, R0917
 class MetricLearningDataset(Dataset):
+    """Metric learning class definition"""
+
     def __init__(self,
                  places_dirs: list[Path],
                  number_of_places_per_batch: int,

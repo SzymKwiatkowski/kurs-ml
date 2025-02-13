@@ -1,10 +1,16 @@
+"""Dataset transformations definitions"""
 import albumentations as A
 from albumentations.pytorch import ToTensorV2
 
 
 class DatasetTransformations:
+    """Dataset transformations class"""
+
     @staticmethod
     def augmentations():
+        """
+        :return: return train augmentations
+        """
         return A.Compose(
             [
                 A.HorizontalFlip(),
@@ -17,6 +23,9 @@ class DatasetTransformations:
 
     @staticmethod
     def transformations():
+        """
+        :return: transformations with only tensor conversion
+        """
         return A.Compose([
             ToTensorV2(),
         ])

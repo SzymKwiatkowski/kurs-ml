@@ -4,12 +4,21 @@ from lightning.pytorch.loggers import NeptuneLogger, TensorBoardLogger, MLFlowLo
 
 
 def get_training_logger(
-    selected_logger: str,
-    tracking_uri: str,
-    experiment_name: str,
-    neptune_token: str = "",
-    neptune_project: str = "",
+        selected_logger: str,
+        tracking_uri: str,
+        experiment_name: str,
+        neptune_token: str = "",
+        neptune_project: str = "",
 ):
+    """
+    Function to wrap common behaviour for providing logger
+    :param selected_logger: selected logger name
+    :param tracking_uri: tracking uri for mlflow logger
+    :param experiment_name: experiment name for mlflow logger
+    :param neptune_token: neptune token for neptune logger
+    :param neptune_project: neptune project name for neptune logger
+    :return: pytorch lightning logger instance
+    """
     logger = None
     if selected_logger == "mlflow":
         logger = MLFlowLogger(

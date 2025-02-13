@@ -1,27 +1,28 @@
 """Simple Models program implementation"""
-import mlflow
 import numpy as np
 import pandas as pd
-from sklearn.metrics import r2_score, mean_squared_error
 import seaborn as sns
 import matplotlib.pyplot as plt
 from sklearn import ensemble, linear_model
+from sklearn.metrics import r2_score, mean_squared_error
 from sklearn.model_selection import train_test_split, cross_val_score
 from sklearn.utils import shuffle
 from mlflow import log_metric
+import mlflow
 
 from program_base.program import Program
-import simple_models as sm
+from simple_models.simple_models_settings import SimpleModelsSettings as Sms
 from simple_models.deps import DataProcessor as Dp, split_features
 from custom_logging import ProgramLogger as Pl
 
 
+# pylint: disable=R0914, R0913, R0917, W1201, C0209
 class SimpleModelsProgram(Program):
     """Simple Models program class implementation"""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.settings: sm.SimpleModelsSettings = self.bind_settings(sm.SimpleModelsSettings)
+        self.settings: Sms = self.bind_settings(Sms)
         self.train_df, self.test_df = Dp.load_data(self.settings)
         self.log = Pl.get_logger()
 
@@ -36,12 +37,12 @@ class SimpleModelsProgram(Program):
         train_labels = np.log(train_labels)
 
         # Our SalesPrice is skewed right (check plot below). I'm log transforming it.
-        ax = sns.histplot(train_labels, kde=True, stat="density")
+        sns.histplot(train_labels, kde=True, stat="density")
         plt.show()
 
         numeric_features = features.loc[:, ['LotFrontage', 'LotArea', 'GrLivArea', 'TotalSF']]
         numeric_features_standardized = (numeric_features - numeric_features.mean()) / numeric_features.std()
-        ax = sns.pairplot(numeric_features_standardized)
+        sns.pairplot(numeric_features_standardized)
         plt.show()
 
         features = Dp.convert_categorical_data(features) * 1
@@ -104,6 +105,15 @@ class SimpleModelsProgram(Program):
                         y_test_st,
                         train_features_st,
                         train_labels):
+        """
+        :param x_train_st: train standardized features
+        :param x_test_st: test standardized features
+        :param y_train_st: train standardized labels
+        :param y_test_st: test standardized labels
+        :param train_features_st: train standardized features
+        :param train_labels: train labels
+        :return:
+        """
         # Elastic Net
         ens_test = linear_model.ElasticNetCV(alphas=[0.0001, 0.0005, 0.001, 0.01, 0.1, 1, 10],
                                              l1_ratio=[.01, .1, .5, .9, .99], max_iter=5000).fit(x_train_st, y_train_st)
@@ -123,7 +133,15 @@ class SimpleModelsProgram(Program):
                               y_test,
                               train_features_st,
                               train_labels):
-        """Train gradient boost"""
+        """Train gradient boost
+        :param x_train: train data
+        :param x_test: test data
+        :param y_train: train labels
+        :param y_test: test labels
+        :param train_features_st: train features standardized
+        :param train_labels: train labels
+        :return:
+        """
         gbest = ensemble.GradientBoostingRegressor(n_estimators=3000, learning_rate=0.05, max_depth=3,
                                                    max_features='sqrt',
                                                    min_samples_leaf=15, min_samples_split=10, loss='huber').fit(x_train,

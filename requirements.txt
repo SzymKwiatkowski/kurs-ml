@@ -3,7 +3,7 @@ PyYaml
 pylint
 mlflow
 mlflow-skinny
-matplotlib
+matplotlib==3.7.0
 bokeh
 seaborn
 PyQt5
@@ -20,3 +20,5 @@ pytorch_metric_learning
 segmentation_models_pytorch
 monai
 effdet
+tqdm
+cv2

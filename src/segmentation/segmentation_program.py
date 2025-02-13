@@ -1,15 +1,15 @@
 """Segmentation program implementation"""
 
 import os
-import lightning.pytorch as pl
 from pathlib import Path
+import lightning.pytorch as pl
 
 from common import get_training_logger
 from program_base.program import Program
-import segmentation as seg
+from segmentation.segmentation_settings import SegmentationSettings as Ss
+from segmentation.deps import SegmentationModel
 from custom_logging import ProgramLogger
 from datamodules.segmentation import SegmentationDataModule
-from segmentation.deps import SegmentationModel
 
 
 class SegmentationProgram(Program):
@@ -17,9 +17,7 @@ class SegmentationProgram(Program):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.settings: seg.SegmentationSettings = self.bind_settings(
-            seg.SegmentationSettings
-        )
+        self.settings: Ss = self.bind_settings(Ss)
         print("Prepare program")
         os.environ["CUDA_VISIBLE_DEVICES"] = "0"
         self.basic_logger = ProgramLogger.get_logger()

@@ -1,10 +1,11 @@
 """Detection program implementation"""
-import mlflow
+import time
+from tqdm import tqdm
+
 import torch
 import torchvision
 from torchvision.models.detection.faster_rcnn import FastRCNNPredictor
-import time
-from tqdm import tqdm
+import mlflow
 
 from custom_logging import ProgramLogger
 from detection.deps import Fitter
@@ -25,6 +26,7 @@ class DetectionProgram(Program):
         self.logger = ProgramLogger.get_logger()
         print("Prepare program")
 
+    # pylint: disable=R0914,R0915
     def run(self):
         """
         Base run function for program class
@@ -58,14 +60,14 @@ class DetectionProgram(Program):
 
             fitter.fit(datamodule.train_dataloader(), datamodule.val_dataloader())
             return
-        else:
-            model = torchvision.models.detection.fasterrcnn_resnet50_fpn(pretrained=True)
-            num_classes = 2  # 1 class (wheat) + background
 
-            # get number of input features for the classifier
-            in_features = model.roi_heads.box_predictor.cls_score.in_features
-            model.roi_heads.box_predictor = FastRCNNPredictor(in_features, num_classes)
-            device = torch.device('cpu')
+        model = torchvision.models.detection.fasterrcnn_resnet50_fpn(pretrained=True)
+        num_classes = 2  # 1 class (wheat) + background
+
+        # get number of input features for the classifier
+        in_features = model.roi_heads.box_predictor.cls_score.in_features
+        model.roi_heads.box_predictor = FastRCNNPredictor(in_features, num_classes)
+        device = torch.device('cpu')
 
         params = [p for p in model.parameters() if p.requires_grad]
         optimizer = torch.optim.SGD(params, lr=0.01, momentum=0.9, weight_decay=0.00001)
@@ -81,19 +83,18 @@ class DetectionProgram(Program):
 
         for epoch in range(self.settings.epochs):
             loss_hist.reset()
-            self.logger.info(f"Starting epoch: {epoch}")
+            self.logger.info('Starting epoch: %i', epoch)
 
-            for images, targets, image_ids in tqdm(train_dataloader):
+            for images, targets, _ in tqdm(train_dataloader):
                 if effdet:
                     target_res = {}
                     images = torch.stack(images)
                     images = images.to(device).float()
-                    batch_size = images.shape[0]
 
                     boxes = [target['boxes'].to(device).float() for target in targets]
                     labels = [target['labels'].to(device).float() for target in targets]
                     img_scale = torch.tensor([target['img_scale'] for target in targets]).to(device).float()
-                    img_size = torch.tensor([(img_size, img_size) for target in targets]).to(device).float()
+                    img_size = torch.tensor([(img_size, img_size) for _ in targets]).to(device).float()
 
                     target_res['bbox'] = boxes
                     target_res['cls'] = labels
@@ -121,7 +122,7 @@ class DetectionProgram(Program):
                 optimizer.step()
 
                 if itr % 50 == 0:
-                    self.logger.info(f"Current loss: {loss_value}, for epoch: {epoch}")
+                    self.logger.info("Current loss: %f, for epoch: %i", loss_value, epoch)
 
                 itr += 1
 
@@ -133,21 +134,32 @@ class DetectionProgram(Program):
 
 
 class Averager:
+    """Averaging loss class"""
+
     def __init__(self):
         self.current_total = 0.0
         self.iterations = 0.0
 
     def send(self, value):
+        """
+        :param value: value to be averaged
+        """
         self.current_total += value
         self.iterations += 1
 
     @property
     def value(self):
+        """
+        :return: current average value
+        """
         if self.iterations == 0:
             return 0
-        else:
-            return 1.0 * self.current_total / self.iterations
+
+        return 1.0 * self.current_total / self.iterations
 
     def reset(self):
+        """
+        Reset averager
+        """
         self.current_total = 0.0
         self.iterations = 0.0

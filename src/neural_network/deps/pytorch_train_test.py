@@ -1,7 +1,17 @@
+"""Pytorch prepare train and test functions"""
 import torch
 
 
+# pylint: disable=R0913, R0917, R0914, C0209
 def train(train_loader, val_loader, optimizer, loss_function, model, device):
+    """
+    :param train_loader: train data loader
+    :param val_loader: val data loader
+    :param optimizer: model optimizer
+    :param loss_function: selected loss function
+    :param model: model to train
+    :param device: device to train on
+    """
     model = model.to(device)  # przenieśmy nasz model na GPU
     correct = 0
     total = 0
@@ -51,6 +61,11 @@ def train(train_loader, val_loader, optimizer, loss_function, model, device):
 
 
 def test(test_loader, device, model):
+    """
+    :param test_loader: test data loader
+    :param device: device to train on
+    :param model: model to train
+    """
     correct = 0
     total = 0
 

@@ -1,6 +1,5 @@
 """Main script"""
 import argparse
-import os
 
 from program_base import Program as Prog
 from utils import load_config, load_program, load_program_config

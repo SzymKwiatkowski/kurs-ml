@@ -2,7 +2,7 @@
 from pathlib import Path
 
 
-# pylint: disable=R0903
+# pylint: disable=R0903, R0902
 class SegmentationSettings:
     """Segmentation settings class definition"""
 

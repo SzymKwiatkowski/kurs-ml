@@ -1,13 +1,17 @@
+"""Segmentation Model module"""
 import lightning.pytorch as pl
 import segmentation_models_pytorch as smp
 import torch
 from monai.losses import DiceLoss
 from torchmetrics import MetricCollection, F1Score, Precision, Recall, Dice
 
-import logging
+from custom_logging import ProgramLogger
 
 
+# pylint: disable=R0902, R0913, R0917, R0914, W0221
 class SegmentationModel(pl.LightningModule):
+    """Segmentation model lightning training module class"""
+
     def __init__(self,
                  factor,
                  lr,
@@ -26,8 +30,7 @@ class SegmentationModel(pl.LightningModule):
 
         activation_function = 'sigmoid' if out_channels == 1 else 'softmax'
         self.activation = torch.nn.Sigmoid() if out_channels == 1 else torch.nn.Softmax(dim=1)
-        self_logger = logging.getLogger(__name__)
-        logging.basicConfig(filename='myapp.log', level=logging.INFO)
+        self_logger = ProgramLogger.get_logger()
         if kwargs['model'] == "unet":
             self_logger.info("Selecting unet")
             self.network = smp.Unet(
@@ -36,7 +39,7 @@ class SegmentationModel(pl.LightningModule):
                 in_channels=in_channels,
                 classes=out_channels,
                 activation=activation_function,
-                )
+            )
         elif kwargs['model'] == "unet++":
             self_logger.info("Selecting unet++")
             self.network = smp.UnetPlusPlus(
@@ -45,7 +48,7 @@ class SegmentationModel(pl.LightningModule):
                 in_channels=in_channels,
                 classes=out_channels,
                 activation=activation_function,
-                )
+            )
         elif kwargs['model'] == "deeplabv3":
             self_logger.info("Selecting deeplab")
             self.network = smp.DeepLabV3(
@@ -54,7 +57,7 @@ class SegmentationModel(pl.LightningModule):
                 in_channels=in_channels,
                 classes=out_channels,
                 activation=activation_function,
-                )
+            )
         else:
             self_logger.info("Selecting unet")
             self.network = smp.Unet(
@@ -63,7 +66,7 @@ class SegmentationModel(pl.LightningModule):
                 in_channels=in_channels,
                 classes=out_channels,
                 activation=activation_function,
-                )
+            )
 
         self._lr = lr
         self._factor = factor
@@ -95,7 +98,7 @@ class SegmentationModel(pl.LightningModule):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.network(x)
 
-    def training_step(self, batch: dict[str, torch.Tensor], batch_idx: int) -> torch.Tensor:
+    def training_step(self, batch: dict[str, torch.Tensor], _: int) -> torch.Tensor:
         x, y = batch
         y_pred = self.forward(x)
         loss = self.loss(y_pred, y)
@@ -106,7 +109,7 @@ class SegmentationModel(pl.LightningModule):
 
         return loss
 
-    def validation_step(self, batch: dict[str, torch.Tensor], batch_idx: int) -> None:
+    def validation_step(self, batch: dict[str, torch.Tensor], _: int) -> None:
         x, y = batch
         y_pred = self.forward(x)
         loss = self.loss(y_pred, y)
@@ -115,7 +118,7 @@ class SegmentationModel(pl.LightningModule):
         self.val_metrics.update(y_pred, y)
         self.log_dict(self.val_metrics)
 
-    def test_step(self, batch: dict[str, torch.Tensor], batch_idx: int) -> None:
+    def test_step(self, batch: dict[str, torch.Tensor], _: int) -> None:
         x, y = batch
         y_pred = self.forward(x)
         loss = self.loss(y_pred, y)

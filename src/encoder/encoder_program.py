@@ -1,31 +1,34 @@
 """Encoder program implementation"""
-
-import pickle
-from pathlib import Path
-import argparse
-import yaml
 import os
 
 import lightning.pytorch as pl
 
 from program_base import Program
 from custom_logging import ProgramLogger
-import encoder as enc
 from datamodules.metric import MetricLearningDataModule
 from encoder.deps import EmbeddingModel
+from encoder.encoder_settings import EncoderSettings as Es
 from common import get_training_logger
 
 
+# pylint: disable=R0801
 class EncoderProgram(Program):
     """Encoder program class implementation"""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         print("Prepare program")
-        self.settings: enc.EncoderSettings = self.bind_settings(enc.EncoderSettings)
+        self.settings: Es = self.bind_settings(Es)
         print("Prepare program")
         os.environ["CUDA_VISIBLE_DEVICES"] = "0"
         self.basic_logger = ProgramLogger.get_logger()
+
+    def run(self):
+        """
+        Base run function for program class
+        """
+        super().run()
+        print("Running custom program")
 
         logger = get_training_logger(
             self.settings.logger,
@@ -93,15 +96,8 @@ class EncoderProgram(Program):
         )
 
         trainer.fit(model=model, datamodule=datamodule)
-        predictions = trainer.predict(
+        _ = trainer.predict(
             model=model,
             ckpt_path=checkpoint_callback.best_model_path,
             datamodule=datamodule,
         )
-
-    def run(self):
-        """
-        Base run function for program class
-        """
-        super().run()
-        print("Running custom program")
