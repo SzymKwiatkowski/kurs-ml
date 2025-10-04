@@ -1,4 +1,5 @@
 """Pytorch prepare train and test functions"""
+
 import torch
 
 
@@ -38,7 +39,7 @@ def train(train_loader, val_loader, optimizer, loss_function, model, device):
             # drukowanie statystyk
             running_loss += loss.item()
             if i % 10 == 9:  # drukujmy co dziesiąty batch
-                print('[%d, %5d] loss: %.3f' % (epoch + 1, i + 1, running_loss / 10))
+                print("[%d, %5d] loss: %.3f" % (epoch + 1, i + 1, running_loss / 10))
                 running_loss = 0.0
 
         loss_sum = 0
@@ -57,7 +58,7 @@ def train(train_loader, val_loader, optimizer, loss_function, model, device):
                 total += labels.size(0)
                 correct += (predicted == labels).sum().item()
 
-    print('Accuracy of the network on the val images: %d %%' % (100 * correct / total))
+    print("Accuracy of the network on the val images: %d %%" % (100 * correct / total))
 
 
 def test(test_loader, device, model):
@@ -82,4 +83,4 @@ def test(test_loader, device, model):
             total += labels.size(0)
             correct += (predicted == labels).sum().item()
 
-    print('Accuracy of the network on the test images: %d %%' % (100 * correct / total))
+    print("Accuracy of the network on the test images: %d %%" % (100 * correct / total))
